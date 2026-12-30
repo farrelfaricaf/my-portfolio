@@ -79,12 +79,12 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-50 border-b border-black/[0.07] bg-[#FAF9F6]/85 backdrop-blur-xl transition-colors dark:border-white/[0.07] dark:bg-[#09090B]/85">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 sm:px-10">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-10">
         {/* Left: Wordmark + Technical Uppercase Nav */}
-        <div className="flex items-center gap-8 lg:gap-12">
+        <div className="flex min-w-0 flex-1 items-center gap-8 lg:gap-12">
           <Link
             href="/"
-            className="text-sm font-semibold uppercase tracking-[0.14em] text-zinc-900 transition-opacity hover:opacity-75 dark:text-white"
+            className="truncate font-serif text-lg tracking-tight text-zinc-950 transition-opacity hover:opacity-75 sm:text-2xl dark:text-white"
           >
             {fullName}
           </Link>
@@ -103,7 +103,7 @@ export function Navbar({
         </div>
 
         {/* Right: Live Clock + Theme Toggle + CONNECT + Dropdown */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {clockText && (
             <span className="hidden font-mono text-[11px] tracking-[0.08em] text-zinc-500 lg:inline-block dark:text-zinc-400">
               {clockText}

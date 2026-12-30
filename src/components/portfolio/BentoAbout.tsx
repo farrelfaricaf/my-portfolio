@@ -8,7 +8,7 @@ export function BentoAbout({ profile }: { profile: ProfileSettings }) {
   return (
     <section
       id="about"
-      className="border-b border-black/[0.07] bg-[#FAF9F6] py-28 transition-colors sm:py-36 dark:border-white/[0.07] dark:bg-[#09090B]"
+      className="scroll-mt-20 border-b border-black/[0.025] bg-[#FAF9F6] py-24 transition-colors sm:py-32 dark:border-white/[0.03] dark:bg-[#09090B]"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-10">
         <Reveal>
@@ -17,7 +17,7 @@ export function BentoAbout({ profile }: { profile: ProfileSettings }) {
               <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
                 Capabilities &amp; Craft
               </p>
-              <h2 className="mt-2 font-serif text-3xl tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
+              <h2 className="mt-2 text-balance font-serif text-3xl tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
                 Where design clarity meets analytical rigor.
               </h2>
             </div>
@@ -33,7 +33,7 @@ export function BentoAbout({ profile }: { profile: ProfileSettings }) {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
           {/* Card 1: Multidisciplinary Summary */}
           <Reveal className="md:col-span-7" delay={0.04}>
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all hover:border-zinc-300 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:bg-[#111114] dark:shadow-none dark:hover:border-white/[0.15]">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-[border-color,box-shadow] hover:border-zinc-300 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:bg-[#111114] dark:shadow-none dark:hover:border-white/[0.15]">
               <div>
                 <span className="inline-block rounded-full border border-zinc-200 bg-zinc-100 px-3 py-1 font-mono text-[11px] text-zinc-800 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300">
                   Perspective
@@ -70,7 +70,7 @@ export function BentoAbout({ profile }: { profile: ProfileSettings }) {
 
           {/* Card 2: UI/UX Skills */}
           <Reveal className="md:col-span-5" delay={0.08}>
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all hover:border-zinc-300 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:bg-[#111114] dark:shadow-none dark:hover:border-white/[0.15]">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-[border-color,box-shadow] hover:border-zinc-300 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:bg-[#111114] dark:shadow-none dark:hover:border-white/[0.15]">
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-zinc-950 dark:text-white">
@@ -97,7 +97,7 @@ export function BentoAbout({ profile }: { profile: ProfileSettings }) {
 
           {/* Card 3: Data Science Skills */}
           <Reveal className="md:col-span-6" delay={0.12}>
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all hover:border-zinc-300 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:bg-[#111114] dark:shadow-none dark:hover:border-white/[0.15]">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-[border-color,box-shadow] hover:border-zinc-300 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:bg-[#111114] dark:shadow-none dark:hover:border-white/[0.15]">
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-zinc-950 dark:text-white">
@@ -124,7 +124,7 @@ export function BentoAbout({ profile }: { profile: ProfileSettings }) {
 
           {/* Card 4: Engineering & Motion */}
           <Reveal className="md:col-span-6" delay={0.16}>
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all hover:border-zinc-300 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:bg-[#111114] dark:shadow-none dark:hover:border-white/[0.15]">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-[border-color,box-shadow] hover:border-zinc-300 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:bg-[#111114] dark:shadow-none dark:hover:border-white/[0.15]">
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-zinc-950 dark:text-white">

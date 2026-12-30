@@ -9,6 +9,19 @@
 }
 
 @layer base {
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
   body {
     background-color: #faf9f6;
     color: #111111;

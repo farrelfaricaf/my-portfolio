@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -52,9 +52,28 @@ function DefaultToolGlyph({
   return <Code2 className={iconClass} style={{ color }} />;
 }
 
+function subscribeViewport(callback: () => void) {
+  const mq = window.matchMedia("(max-width: 639px)");
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+
+function getIsMobileSnapshot() {
+  return window.matchMedia("(max-width: 639px)").matches;
+}
+
+function getServerIsMobileSnapshot() {
+  return false;
+}
+
 export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoplay, setAutoplay] = useState(true);
+  const isMobile = useSyncExternalStore(
+    subscribeViewport,
+    getIsMobileSnapshot,
+    getServerIsMobileSnapshot
+  );
 
   useEffect(() => {
     if (!autoplay || tools.length <= 1) return;
@@ -81,7 +100,17 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
   return (
     <section
       id="tools"
-      className="relative overflow-hidden border-b border-black/[0.07] bg-[#F7F6F2] py-28 transition-colors sm:py-36 dark:border-white/[0.07] dark:bg-[#0B0B0E]"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") {
+          setActiveIndex((prev) => (prev - 1 + tools.length) % tools.length);
+          setAutoplay(false);
+        } else if (e.key === "ArrowRight") {
+          setActiveIndex((prev) => (prev + 1) % tools.length);
+          setAutoplay(false);
+        }
+      }}
+      className="relative scroll-mt-20 overflow-hidden border-b border-black/[0.025] bg-[#F7F6F2] py-20 transition-colors focus-visible:outline-none sm:py-32 dark:border-white/[0.03] dark:bg-[#0B0B0E]"
     >
       {/* Dynamic Color-Adaptive Glassmorphism Glow */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -108,7 +137,7 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-600 dark:text-zinc-400">
               Software &amp; Stack
             </p>
-            <h2 className="mt-2 font-serif text-3xl tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
+            <h2 className="mt-2 text-balance font-serif text-3xl tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
               Tools I craft &amp; analyze with.
             </h2>
 
@@ -145,7 +174,7 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
         </Reveal>
 
         {/* Interactive Arc Fan Card Carousel */}
-        <div className="relative mt-10 flex h-[310px] items-center justify-center sm:h-[360px]">
+        <div className="relative mt-8 flex h-[270px] items-center justify-center sm:mt-10 sm:h-[340px]">
           {tools.map((tool, idx) => {
             const offset = getRelativeOffset(idx);
             const absOffset = Math.abs(offset);
@@ -154,7 +183,7 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
 
             if (!isVisible) return null;
 
-            const translateX = offset * 145;
+            const translateX = offset * (isMobile ? 88 : 145);
             const translateY = absOffset * absOffset * 10;
             const rotateZ = offset * 6;
             const scale = isCenter ? 1.06 : Math.max(0.72, 1 - absOffset * 0.13);
@@ -269,7 +298,7 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
           </div>
 
           <div className="flex items-baseline gap-4">
-            <div className="text-right">
+            <div className="text-center sm:text-right">
               <p className="font-mono text-[11px] uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
                 {activeTool.category}
               </p>
@@ -278,7 +307,7 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
               </p>
             </div>
             <span
-              className="select-none font-mono text-4xl font-bold leading-none text-transparent sm:text-5xl"
+              className="select-none font-mono text-4xl font-bold tabular-nums leading-none text-transparent sm:text-5xl"
               style={{
                 WebkitTextStroke: "1px currentColor",
               }}

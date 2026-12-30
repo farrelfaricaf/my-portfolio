@@ -22,11 +22,11 @@ export function FooterContact({ profile }: { profile: ProfileSettings }) {
   return (
     <footer
       id="contact"
-      className="relative overflow-hidden bg-white py-28 transition-colors sm:py-36 dark:bg-[#09090B]"
+      className="relative scroll-mt-20 overflow-hidden bg-white py-24 transition-colors sm:py-32 dark:bg-[#09090B]"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-10">
         <Reveal>
-          <div className="relative overflow-hidden rounded-3xl border border-zinc-200/90 bg-[#F8F6F1] p-8 shadow-[0_4px_24px_rgba(0,0,0,0.04)] sm:p-14 dark:border-white/[0.09] dark:bg-[#111114] dark:shadow-none">
+          <div className="relative overflow-hidden rounded-3xl border border-zinc-200/90 bg-[#F8F6F1] p-6 shadow-[0_4px_24px_rgba(0,0,0,0.04)] sm:p-14 dark:border-white/[0.09] dark:bg-[#111114] dark:shadow-none">
             {/* Layer 1: Architectural Dot-Grid Pattern */}
             <div
               aria-hidden="true"
@@ -65,7 +65,7 @@ export function FooterContact({ profile }: { profile: ProfileSettings }) {
                 <p className="font-mono text-xs uppercase tracking-[0.16em] text-zinc-500 dark:text-[#E6D5B8]">
                   Get in touch
                 </p>
-                <h2 className="mt-3 font-serif text-3xl tracking-tight text-zinc-950 sm:text-5xl dark:text-white">
+                <h2 className="mt-3 text-balance font-serif text-3xl tracking-tight text-zinc-950 sm:text-5xl dark:text-white">
                   Let&apos;s build something thoughtful together.
                 </h2>
                 <p className="mt-4 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
@@ -75,27 +75,27 @@ export function FooterContact({ profile }: { profile: ProfileSettings }) {
               </div>
 
               {/* Right Side: Availability Pill + Email CTA & 1-Click Copy */}
-              <div className="flex flex-col items-start gap-4 lg:items-end">
-                <div className="inline-flex flex-wrap items-center gap-3 rounded-full border border-zinc-300/80 bg-white/90 px-4 py-2 text-xs text-zinc-700 shadow-xs backdrop-blur-md dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-zinc-300">
+              <div className="flex w-full flex-col items-start gap-4 lg:w-auto lg:items-end">
+                <div className="inline-flex max-w-full flex-col items-start gap-1.5 rounded-2xl border border-zinc-300/80 bg-white/90 px-4 py-2.5 text-xs text-zinc-700 shadow-xs backdrop-blur-md sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:rounded-full sm:py-2 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-zinc-300">
                   <span className="inline-flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
                     <span>
                       {profile.availability_text || "Available for opportunities"}
                     </span>
                   </span>
                   {profile.location && (
-                    <span className="inline-flex items-center gap-1 border-l border-black/[0.1] pl-3 dark:border-white/[0.1]">
-                      <MapPin className="h-3 w-3 opacity-70" />
+                    <span className="inline-flex items-center gap-1 border-l-0 pl-0 sm:border-l sm:border-black/[0.1] sm:pl-3 dark:sm:border-white/[0.1]">
+                      <MapPin className="h-3 w-3 shrink-0 opacity-70" />
                       <span>{profile.location}</span>
                     </span>
                   )}
                 </div>
 
                 {profile.email && (
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex w-full flex-wrap items-center gap-2.5 lg:w-auto lg:justify-end">
                     <a
                       href={`mailto:${profile.email}`}
-                      className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-6 py-3 text-sm font-medium text-white shadow-lg shadow-black/[0.08] transition-transform duration-150 hover:bg-zinc-800 active:scale-[0.98] dark:bg-[#FAFAFA] dark:text-[#09090B] dark:hover:bg-[#E6D5B8]"
+                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-zinc-950 px-6 py-3 text-sm font-medium text-white shadow-lg shadow-black/[0.08] transition-transform duration-150 hover:bg-zinc-800 active:scale-[0.98] dark:bg-[#FAFAFA] dark:text-[#09090B] dark:hover:bg-[#E6D5B8]"
                     >
                       <Mail className="h-4 w-4" />
                       <span>Email me</span>
@@ -104,17 +104,18 @@ export function FooterContact({ profile }: { profile: ProfileSettings }) {
                     <button
                       type="button"
                       onClick={handleCopyEmail}
-                      className="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white px-5 py-3 font-mono text-xs text-zinc-900 shadow-xs transition-colors hover:border-zinc-400 hover:bg-zinc-50 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/[0.1]"
+                      aria-live="polite"
+                      className="inline-flex max-w-full items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 py-3 font-mono text-xs text-zinc-900 shadow-xs transition-colors hover:border-zinc-400 hover:bg-zinc-50 sm:px-5 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/[0.1]"
                     >
                       {copied ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                           <span>Copied</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3.5 w-3.5 opacity-70" />
-                          <span>{profile.email}</span>
+                          <Copy className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                          <span className="truncate">{profile.email}</span>
                         </>
                       )}
                     </button>

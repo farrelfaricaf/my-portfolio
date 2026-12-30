@@ -50,7 +50,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
   return (
     <section
       id="work"
-      className="relative overflow-hidden border-b border-black/[0.07] bg-white py-28 transition-colors sm:py-36 dark:border-white/[0.07] dark:bg-[#09090B]"
+      className="relative scroll-mt-20 overflow-hidden border-b border-black/[0.025] bg-white py-24 transition-colors sm:py-32 dark:border-white/[0.03] dark:bg-[#09090B]"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-10">
         {/* Giant Editorial Backdrop Title + Filter Tabs */}
@@ -109,7 +109,11 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
         ) : (
           <div className="mt-12">
             {/* Desktop & Tablet 3D Cascade / Mobile Horizontal Scroll */}
-            <div className="relative flex min-h-[380px] items-center justify-start overflow-x-auto px-4 pb-8 pt-12 sm:min-h-[430px] sm:justify-center sm:overflow-visible [perspective:1400px]">
+            <div
+              className={`relative flex min-h-[360px] items-center overflow-x-auto px-4 pb-8 pt-12 sm:min-h-[430px] sm:justify-center sm:overflow-visible [perspective:1400px] ${
+                filtered.length <= 1 ? "justify-center" : "justify-start"
+              }`}
+            >
               <div className="flex items-end">
                 {filtered.map((project, idx) => {
                   const isActive = idx === safeIndex;
@@ -226,31 +230,35 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
                   </p>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2.5">
-                  <button
-                    type="button"
-                    aria-label="Previous project"
-                    onClick={() =>
-                      setActiveIndex((prev) =>
-                        prev <= 0 ? filtered.length - 1 : prev - 1
-                      )
-                    }
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-800 shadow-xs transition-colors hover:border-zinc-400 hover:bg-zinc-50 dark:border-white/[0.12] dark:bg-[#18181D] dark:text-zinc-200 dark:hover:bg-[#222228]"
-                  >
-                    <ArrowLeft className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next project"
-                    onClick={() =>
-                      setActiveIndex((prev) =>
-                        prev >= filtered.length - 1 ? 0 : prev + 1
-                      )
-                    }
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-800 shadow-xs transition-colors hover:border-zinc-400 hover:bg-zinc-50 dark:border-white/[0.12] dark:bg-[#18181D] dark:text-zinc-200 dark:hover:bg-[#222228]"
-                  >
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
+                <div className="flex w-full shrink-0 flex-wrap items-center justify-end gap-2.5 sm:w-auto">
+                  {filtered.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label="Previous project"
+                        onClick={() =>
+                          setActiveIndex((prev) =>
+                            prev <= 0 ? filtered.length - 1 : prev - 1
+                          )
+                        }
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-800 shadow-xs transition-colors hover:border-zinc-400 hover:bg-zinc-50 dark:border-white/[0.12] dark:bg-[#18181D] dark:text-zinc-200 dark:hover:bg-[#222228]"
+                      >
+                        <ArrowLeft className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Next project"
+                        onClick={() =>
+                          setActiveIndex((prev) =>
+                            prev >= filtered.length - 1 ? 0 : prev + 1
+                          )
+                        }
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-800 shadow-xs transition-colors hover:border-zinc-400 hover:bg-zinc-50 dark:border-white/[0.12] dark:bg-[#18181D] dark:text-zinc-200 dark:hover:bg-[#222228]"
+                      >
+                        <ArrowRight className="h-4 w-4" />
+                      </button>
+                    </>
+                  )}
                   <Link
                     href={`/projects/${activeProject.slug}`}
                     className="inline-flex h-10 items-center gap-2 rounded-full bg-zinc-950 px-5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-[#FAFAFA] dark:text-[#09090B] dark:hover:bg-[#E6D5B8]"

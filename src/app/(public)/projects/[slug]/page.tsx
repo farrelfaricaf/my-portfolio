@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -54,7 +55,7 @@ async function CaseStudyContent({
             ))}
           </div>
 
-          <h1 className="mt-6 font-serif text-3xl leading-[1.12] tracking-tight text-zinc-950 sm:text-5xl dark:text-white">
+          <h1 className="mt-6 break-words font-serif text-3xl leading-[1.12] tracking-tight text-zinc-950 sm:text-5xl dark:text-white">
             {project.title}
           </h1>
           <p className="mt-4 text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
@@ -104,7 +105,7 @@ async function CaseStudyContent({
         </header>
 
         {project.metrics && project.metrics.length > 0 && (
-          <section className="grid grid-cols-2 gap-4 border-b border-black/[0.08] py-8 sm:grid-cols-3 dark:border-white/[0.08]">
+          <section className="grid grid-cols-1 gap-4 border-b border-black/[0.08] py-8 sm:grid-cols-3 dark:border-white/[0.08]">
             {project.metrics.map((metric, idx) => (
               <div
                 key={idx}
@@ -170,6 +171,22 @@ async function CaseStudyContent({
       <FooterContact profile={profile} />
     </>
   );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await getProjectBySlug(slug);
+  if (!project) {
+    return { title: "Project Not Found — Farrel Farica" };
+  }
+  return {
+    title: `${project.title} — Farrel Farica`,
+    description: project.summary,
+  };
 }
 
 export default function ProjectDetailPage({

@@ -22,9 +22,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Portfolio — UI/UX Design, Data Science & Engineering",
+  title: "Farrel Farica F. - Portfolio",
   description:
-    "Curated multi-disciplinary portfolio showcasing product design, data science, and interactive web engineering.",
+    "Personal portfolio of Farrel Farica Firjaturazza.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
