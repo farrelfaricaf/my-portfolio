@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUpRight, FolderKanban, LogOut, Settings, Wrench } from "lucide-react";
+import { ArrowUpRight, Award, FolderKanban, LogOut, Settings, Wrench } from "lucide-react";
 import { signOutAction } from "@/lib/actions/portfolio";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -30,6 +30,13 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               >
                 <Wrench className="h-3.5 w-3.5" />
                 <span>Tools</span>
+              </Link>
+              <Link
+                href="/admin/experience"
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+              >
+                <Award className="h-3.5 w-3.5" />
+                <span>Experience</span>
               </Link>
               <Link
                 href="/admin/settings"

@@ -1,4 +1,10 @@
-import type { ProfileSettings, Project, ToolItem } from "@/types/database";
+import type {
+  AchievementItem,
+  ExperienceItem,
+  ProfileSettings,
+  Project,
+  ToolItem,
+} from "@/types/database";
 
 export const DEFAULT_PROFILE: ProfileSettings = {
   id: 1,
@@ -218,3 +224,6 @@ export const DEFAULT_TOOLS: ToolItem[] = [
     created_at: "2026-01-01T00:00:00.000Z",
   },
 ];
+
+export const DEFAULT_EXPERIENCES: ExperienceItem[] = [];
+export const DEFAULT_ACHIEVEMENTS: AchievementItem[] = [];

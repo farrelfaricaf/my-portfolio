@@ -4,7 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import type { ProjectCategory, ProjectMetric, SocialLink } from "@/types/database";
+import type {
+  EmploymentType,
+  ProjectCategory,
+  ProjectMetric,
+  SocialLink,
+} from "@/types/database";
 
 export interface ActionResult {
   error?: string;
@@ -274,5 +279,173 @@ export async function deleteToolAction(id: string): Promise<ActionResult> {
     return { success: true };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Failed to delete tool." };
+  }
+}
+
+export async function createExperienceAction(
+  formData: FormData
+): Promise<ActionResult> {
+  try {
+    const supabase = await requireAdmin();
+
+    const role = String(formData.get("role") ?? "").trim();
+    const organization = String(formData.get("organization") ?? "").trim();
+    const employment_type = String(
+      formData.get("employment_type") ?? "Full-time"
+    ) as EmploymentType;
+    const period = String(formData.get("period") ?? "").trim();
+    const location = String(formData.get("location") ?? "").trim() || null;
+    const description = String(formData.get("description") ?? "").trim();
+    const highlights = String(formData.get("highlights") ?? "")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const sort_order = Number(formData.get("sort_order") ?? 0) || 0;
+    const is_published = formData.get("is_published") === "on";
+
+    if (!role || !organization || !period) {
+      return { error: "Role, organization, and period are required." };
+    }
+
+    const { error } = await supabase.from("experiences").insert({
+      role,
+      organization,
+      employment_type,
+      period,
+      location,
+      description,
+      highlights,
+      sort_order,
+      is_published,
+    });
+
+    if (error) return { error: error.message };
+
+    revalidatePath("/");
+    revalidatePath("/admin/experience");
+    return { success: true };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Failed to add experience.",
+    };
+  }
+}
+
+export async function toggleExperiencePublishAction(
+  id: string,
+  nextState: boolean
+): Promise<ActionResult> {
+  try {
+    const supabase = await requireAdmin();
+    const { error } = await supabase
+      .from("experiences")
+      .update({ is_published: nextState })
+      .eq("id", id);
+    if (error) return { error: error.message };
+
+    revalidatePath("/");
+    revalidatePath("/admin/experience");
+    return { success: true };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Failed to update." };
+  }
+}
+
+export async function deleteExperienceAction(
+  id: string
+): Promise<ActionResult> {
+  try {
+    const supabase = await requireAdmin();
+    const { error } = await supabase.from("experiences").delete().eq("id", id);
+    if (error) return { error: error.message };
+
+    revalidatePath("/");
+    revalidatePath("/admin/experience");
+    return { success: true };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Failed to delete." };
+  }
+}
+
+export async function createAchievementAction(
+  formData: FormData
+): Promise<ActionResult> {
+  try {
+    const supabase = await requireAdmin();
+
+    const title = String(formData.get("title") ?? "").trim();
+    const issuer = String(formData.get("issuer") ?? "").trim();
+    const year = String(formData.get("year") ?? "").trim();
+    const badge = String(formData.get("badge") ?? "").trim() || null;
+    const description =
+      String(formData.get("description") ?? "").trim() || null;
+    const credential_url =
+      String(formData.get("credential_url") ?? "").trim() || null;
+    const sort_order = Number(formData.get("sort_order") ?? 0) || 0;
+    const is_published = formData.get("is_published") === "on";
+
+    if (!title || !issuer || !year) {
+      return { error: "Title, issuer, and year are required." };
+    }
+
+    const { error } = await supabase.from("achievements").insert({
+      title,
+      issuer,
+      year,
+      badge,
+      description,
+      credential_url,
+      sort_order,
+      is_published,
+    });
+
+    if (error) return { error: error.message };
+
+    revalidatePath("/");
+    revalidatePath("/admin/experience");
+    return { success: true };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Failed to add achievement.",
+    };
+  }
+}
+
+export async function toggleAchievementPublishAction(
+  id: string,
+  nextState: boolean
+): Promise<ActionResult> {
+  try {
+    const supabase = await requireAdmin();
+    const { error } = await supabase
+      .from("achievements")
+      .update({ is_published: nextState })
+      .eq("id", id);
+    if (error) return { error: error.message };
+
+    revalidatePath("/");
+    revalidatePath("/admin/experience");
+    return { success: true };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Failed to update." };
+  }
+}
+
+export async function deleteAchievementAction(
+  id: string
+): Promise<ActionResult> {
+  try {
+    const supabase = await requireAdmin();
+    const { error } = await supabase
+      .from("achievements")
+      .delete()
+      .eq("id", id);
+    if (error) return { error: error.message };
+
+    revalidatePath("/");
+    revalidatePath("/admin/experience");
+    return { success: true };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Failed to delete." };
   }
 }

@@ -8,8 +8,9 @@ import { APPLE_SPRING } from "@/components/motion/primitives";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import type { SocialLink } from "@/types/database";
 
-const NAV_LINKS = [
+const BASE_NAV_LINKS = [
   { label: "ABOUT", href: "/#about" },
+  { label: "EXPERIENCE", href: "/#experience" },
   { label: "WORKS", href: "/#work" },
 ];
 
@@ -45,11 +46,16 @@ export function Navbar({
   fullName,
   location,
   socialLinks,
+  hasExperience = false,
 }: {
   fullName: string;
   location?: string | null;
   socialLinks?: SocialLink[];
+  hasExperience?: boolean;
 }) {
+  const navLinks = hasExperience
+    ? BASE_NAV_LINKS
+    : BASE_NAV_LINKS.filter((item) => item.label !== "EXPERIENCE");
   const [open, setOpen] = useState(false);
   const [connectOpen, setConnectOpen] = useState(false);
   const connectRef = useRef<HTMLDivElement>(null);
@@ -90,7 +96,7 @@ export function Navbar({
           </Link>
 
           <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
-            {NAV_LINKS.map((item) => (
+            {navLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -195,7 +201,7 @@ export function Navbar({
                   {clockText}
                 </p>
               )}
-              {NAV_LINKS.map((item) => (
+              {navLinks.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}

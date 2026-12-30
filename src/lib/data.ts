@@ -1,9 +1,21 @@
 import { createClient as createAnonClient } from "@supabase/supabase-js";
 import { cache } from "react";
-import { DEFAULT_PROFILE, DEFAULT_PROJECTS, DEFAULT_TOOLS } from "@/lib/default-data";
+import {
+  DEFAULT_ACHIEVEMENTS,
+  DEFAULT_EXPERIENCES,
+  DEFAULT_PROFILE,
+  DEFAULT_PROJECTS,
+  DEFAULT_TOOLS,
+} from "@/lib/default-data";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient as createServerClient } from "@/lib/supabase/server";
-import type { ProfileSettings, Project, ToolItem } from "@/types/database";
+import type {
+  AchievementItem,
+  ExperienceItem,
+  ProfileSettings,
+  Project,
+  ToolItem,
+} from "@/types/database";
 
 function getPublicClient() {
   return createAnonClient(
@@ -142,4 +154,82 @@ export async function getAdminTools(): Promise<ToolItem[]> {
 
   if (error || !data) return [];
   return data as ToolItem[];
+}
+
+export const getPublicExperiences = cache(
+  async (): Promise<ExperienceItem[]> => {
+    if (!isSupabaseConfigured()) {
+      return DEFAULT_EXPERIENCES;
+    }
+
+    try {
+      const supabase = getPublicClient();
+      const { data, error } = await supabase
+        .from("experiences")
+        .select("*")
+        .eq("is_published", true)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
+
+      if (error || !data) return [];
+      return data as ExperienceItem[];
+    } catch {
+      return [];
+    }
+  }
+);
+
+export const getPublicAchievements = cache(
+  async (): Promise<AchievementItem[]> => {
+    if (!isSupabaseConfigured()) {
+      return DEFAULT_ACHIEVEMENTS;
+    }
+
+    try {
+      const supabase = getPublicClient();
+      const { data, error } = await supabase
+        .from("achievements")
+        .select("*")
+        .eq("is_published", true)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
+
+      if (error || !data) return [];
+      return data as AchievementItem[];
+    } catch {
+      return [];
+    }
+  }
+);
+
+export async function getAdminExperiences(): Promise<ExperienceItem[]> {
+  if (!isSupabaseConfigured()) {
+    return DEFAULT_EXPERIENCES;
+  }
+
+  const supabase = await createServerClient();
+  const { data, error } = await supabase
+    .from("experiences")
+    .select("*")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (error || !data) return [];
+  return data as ExperienceItem[];
+}
+
+export async function getAdminAchievements(): Promise<AchievementItem[]> {
+  if (!isSupabaseConfigured()) {
+    return DEFAULT_ACHIEVEMENTS;
+  }
+
+  const supabase = await createServerClient();
+  const { data, error } = await supabase
+    .from("achievements")
+    .select("*")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (error || !data) return [];
+  return data as AchievementItem[];
 }

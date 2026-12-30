@@ -225,3 +225,97 @@ create policy "Admin can delete tools"
   for delete
   to authenticated
   using ((select auth.uid()) is not null);
+
+-- 8. Experiences Table
+create table if not exists public.experiences (
+  id uuid primary key default gen_random_uuid(),
+  role text not null,
+  organization text not null,
+  employment_type text not null default 'Full-time',
+  period text not null,
+  location text,
+  description text not null default '',
+  highlights text[] not null default '{}',
+  is_published boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_experiences_published_order
+  on public.experiences (is_published, sort_order asc, created_at desc);
+
+alter table public.experiences enable row level security;
+
+create policy "Public can view published experiences"
+  on public.experiences
+  for select
+  to anon, authenticated
+  using (is_published = true or (select auth.uid()) is not null);
+
+create policy "Admin can insert experiences"
+  on public.experiences
+  for insert
+  to authenticated
+  with check ((select auth.uid()) is not null);
+
+create policy "Admin can update experiences"
+  on public.experiences
+  for update
+  to authenticated
+  using ((select auth.uid()) is not null)
+  with check ((select auth.uid()) is not null);
+
+create policy "Admin can delete experiences"
+  on public.experiences
+  for delete
+  to authenticated
+  using ((select auth.uid()) is not null);
+
+-- 9. Achievements & Certifications Table
+create table if not exists public.achievements (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  issuer text not null,
+  year text not null,
+  badge text,
+  description text,
+  credential_url text,
+  is_published boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_achievements_published_order
+  on public.achievements (is_published, sort_order asc, created_at desc);
+
+alter table public.achievements enable row level security;
+
+create policy "Public can view published achievements"
+  on public.achievements
+  for select
+  to anon, authenticated
+  using (is_published = true or (select auth.uid()) is not null);
+
+create policy "Admin can insert achievements"
+  on public.achievements
+  for insert
+  to authenticated
+  with check ((select auth.uid()) is not null);
+
+create policy "Admin can update achievements"
+  on public.achievements
+  for update
+  to authenticated
+  using ((select auth.uid()) is not null)
+  with check ((select auth.uid()) is not null);
+
+create policy "Admin can delete achievements"
+  on public.achievements
+  for delete
+  to authenticated
+  using ((select auth.uid()) is not null);
+
+-- Explicit Grants for anon & authenticated roles
+grant usage on schema public to anon, authenticated;
+grant select on public.projects, public.profile_settings, public.tools, public.experiences, public.achievements to anon;
+grant all on public.projects, public.profile_settings, public.tools, public.experiences, public.achievements to authenticated;

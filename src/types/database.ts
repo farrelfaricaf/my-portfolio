@@ -63,6 +63,48 @@ export interface ToolItem {
   created_at: string;
 }
 
+export type EmploymentType =
+  | "Full-time"
+  | "Internship"
+  | "Freelance"
+  | "Organization"
+  | "Education";
+
+export const EMPLOYMENT_TYPES: EmploymentType[] = [
+  "Full-time",
+  "Internship",
+  "Freelance",
+  "Organization",
+  "Education",
+];
+
+export interface ExperienceItem {
+  id: string;
+  role: string;
+  organization: string;
+  employment_type: EmploymentType;
+  period: string;
+  location: string | null;
+  description: string;
+  highlights: string[];
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+}
+
+export interface AchievementItem {
+  id: string;
+  title: string;
+  issuer: string;
+  year: string;
+  badge: string | null;
+  description: string | null;
+  credential_url: string | null;
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+}
+
 export const PROJECT_CATEGORIES: ProjectCategory[] = [
   "UI/UX",
   "Data Science",

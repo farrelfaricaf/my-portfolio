@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import {
+  getPublicAchievements,
+  getPublicExperiences,
   getPublicProfile,
   getPublicTools,
   getPublishedProjects,
@@ -8,15 +10,21 @@ import { Navbar } from "@/components/portfolio/Navbar";
 import { HeroSection } from "@/components/portfolio/HeroSection";
 import { BentoAbout } from "@/components/portfolio/BentoAbout";
 import { ToolsShowcase } from "@/components/portfolio/ToolsShowcase";
+import { ExperienceSection } from "@/components/portfolio/ExperienceSection";
 import { ProjectShowcase } from "@/components/portfolio/ProjectShowcase";
 import { FooterContact } from "@/components/portfolio/FooterContact";
 
 async function PortfolioContent() {
-  const [profile, projects, tools] = await Promise.all([
-    getPublicProfile(),
-    getPublishedProjects(),
-    getPublicTools(),
-  ]);
+  const [profile, projects, tools, experiences, achievements] =
+    await Promise.all([
+      getPublicProfile(),
+      getPublishedProjects(),
+      getPublicTools(),
+      getPublicExperiences(),
+      getPublicAchievements(),
+    ]);
+
+  const hasExperience = experiences.length > 0 || achievements.length > 0;
 
   return (
     <>
@@ -24,10 +32,15 @@ async function PortfolioContent() {
         fullName={profile.full_name}
         location={profile.location}
         socialLinks={profile.social_links}
+        hasExperience={hasExperience}
       />
       <main>
         <HeroSection profile={profile} projects={projects} />
         <BentoAbout profile={profile} />
+        <ExperienceSection
+          experiences={experiences}
+          achievements={achievements}
+        />
         <ToolsShowcase tools={tools} />
         <ProjectShowcase projects={projects} />
       </main>
