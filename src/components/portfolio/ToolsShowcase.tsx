@@ -110,7 +110,7 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
           setAutoplay(false);
         }
       }}
-      className="relative scroll-mt-20 overflow-hidden border-b border-black/[0.025] bg-[#F7F6F2] py-20 transition-colors focus-visible:outline-none sm:py-32 dark:border-white/[0.03] dark:bg-[#0B0B0E]"
+      className="relative scroll-mt-4 overflow-hidden border-b border-black/[0.025] bg-[#F7F6F2] pb-20 pt-16 transition-colors focus-visible:outline-none sm:pb-28 sm:pt-24 dark:border-white/[0.03] dark:bg-[#0B0B0E]"
     >
       {/* Dynamic Color-Adaptive Glassmorphism Glow (GPU-friendly radial gradients) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">

@@ -22,7 +22,7 @@ export function FooterContact({ profile }: { profile: ProfileSettings }) {
   return (
     <footer
       id="contact"
-      className="relative scroll-mt-20 overflow-hidden bg-white py-24 transition-colors sm:py-32 dark:bg-[#09090B]"
+      className="relative scroll-mt-4 overflow-hidden bg-white pb-24 pt-20 transition-colors sm:pb-28 sm:pt-24 dark:bg-[#09090B]"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-10">
         <Reveal>

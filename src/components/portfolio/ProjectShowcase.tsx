@@ -50,7 +50,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
   return (
     <section
       id="work"
-      className="relative scroll-mt-20 overflow-hidden border-b border-black/[0.025] bg-white py-24 transition-colors sm:py-32 dark:border-white/[0.03] dark:bg-[#09090B]"
+      className="relative scroll-mt-4 overflow-hidden border-b border-black/[0.025] bg-white pb-24 pt-20 transition-colors sm:pb-28 sm:pt-24 dark:border-white/[0.03] dark:bg-[#09090B]"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-10">
         {/* Giant Editorial Backdrop Title + Filter Tabs */}

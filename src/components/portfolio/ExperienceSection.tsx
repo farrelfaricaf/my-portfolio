@@ -132,7 +132,7 @@ export function ExperienceSection({
   return (
     <section
       id="experience"
-      className="scroll-mt-20 border-b border-black/[0.025] bg-[#FAF9F6] py-24 transition-colors sm:py-32 dark:border-white/[0.03] dark:bg-[#09090B]"
+      className="scroll-mt-4 border-b border-black/[0.025] bg-[#FAF9F6] pb-24 pt-20 transition-colors sm:pb-28 sm:pt-24 dark:border-white/[0.03] dark:bg-[#09090B]"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-10">
         <Reveal>
