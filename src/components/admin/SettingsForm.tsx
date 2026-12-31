@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import { useState, useTransition } from "react";
-import { CheckCircle2, Loader2, Save, Trash2, Upload } from "lucide-react";
+import { CheckCircle2, Loader2, Plus, Save, Trash2, Upload, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { updateProfileAction } from "@/lib/actions/portfolio";
-import type { ProfileSettings } from "@/types/database";
+import { DEFAULT_CATEGORIES, type ProfileSettings } from "@/types/database";
 
 export function SettingsForm({ profile }: { profile: ProfileSettings }) {
   const [isPending, startTransition] = useTransition();
@@ -14,6 +14,21 @@ export function SettingsForm({ profile }: { profile: ProfileSettings }) {
   const [saved, setSaved] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url ?? "");
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [categories, setCategories] = useState<string[]>(
+    profile.categories?.length ? profile.categories : DEFAULT_CATEGORIES
+  );
+  const [newCategory, setNewCategory] = useState("");
+
+  function handleAddCategory() {
+    const trimmed = newCategory.trim();
+    if (!trimmed) return;
+    if (categories.some((c) => c.toLowerCase() === trimmed.toLowerCase())) {
+      setNewCategory("");
+      return;
+    }
+    setCategories((prev) => [...prev, trimmed]);
+    setNewCategory("");
+  }
 
   async function handleAvatarUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -323,6 +338,68 @@ export function SettingsForm({ profile }: { profile: ProfileSettings }) {
               placeholder={"GitHub: https://github.com/username\nLinkedIn: https://linkedin.com/in/username\nInstagram: https://instagram.com/username"}
               className="w-full rounded-xl border border-white/[0.1] bg-[#09090B] px-3.5 py-2.5 font-mono text-xs text-white focus:border-[#E6D5B8]/60 focus:outline-none"
             />
+          </div>
+
+          {/* Interactive Category Manager */}
+          <div id="categories" className="scroll-mt-20 border-t border-white/[0.06] pt-5">
+            <label className="mb-1 block text-xs font-medium text-zinc-300">
+              Project &amp; Tool Categories
+            </label>
+            <p className="mb-3 text-[11px] text-zinc-500">
+              Tambah atau hapus kategori untuk dropdown Projects &amp; Tools (jangan lupa klik Save settings).
+            </p>
+            <input
+              type="hidden"
+              name="categories"
+              value={categories.join(", ")}
+            />
+
+            <div className="mb-3 flex flex-wrap gap-2">
+              {categories.map((cat) => (
+                <span
+                  key={cat}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#09090B] px-3 py-1 text-xs text-zinc-200"
+                >
+                  <span>{cat}</span>
+                  {categories.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCategories((prev) => prev.filter((c) => c !== cat))
+                      }
+                      aria-label={`Remove ${cat}`}
+                      className="rounded-full p-0.5 text-zinc-500 hover:bg-white/[0.08] hover:text-red-300"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
+                </span>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleAddCategory();
+                  }
+                }}
+                placeholder="Tambah kategori baru (misal: Data Analytics)..."
+                className="flex-1 rounded-xl border border-white/[0.1] bg-[#09090B] px-3.5 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-[#E6D5B8]/60 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={handleAddCategory}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.15] bg-white/[0.06] px-3.5 py-2 text-xs font-medium text-white hover:bg-white/[0.12]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add</span>
+              </button>
+            </div>
           </div>
 
           <div>

@@ -1,12 +1,15 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { getAdminTools } from "@/lib/data";
+import { getAdminTools, getPublicProfile } from "@/lib/data";
 import { ToolsManager } from "@/components/admin/ToolsManager";
 
 async function AdminToolsContent() {
   await connection();
-  const tools = await getAdminTools();
-  return <ToolsManager tools={tools} />;
+  const [tools, profile] = await Promise.all([
+    getAdminTools(),
+    getPublicProfile(),
+  ]);
+  return <ToolsManager tools={tools} categories={profile.categories} />;
 }
 
 export default function AdminToolsPage() {

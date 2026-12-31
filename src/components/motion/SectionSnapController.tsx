@@ -1,6 +1,6 @@
 "use client";
 
-import { animate, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 
 interface SectionMeta {
@@ -9,8 +9,6 @@ interface SectionMeta {
 }
 
 const NAVBAR_HEIGHT = 64;
-const SNAP_DURATION = 0.85;
-const SNAP_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export function SectionSnapController({ children }: { children: ReactNode }) {
   const prefersReducedMotion = useReducedMotion();
@@ -43,8 +41,7 @@ export function SectionSnapController({ children }: { children: ReactNode }) {
       if (index < 0 || index >= list.length) return;
 
       const targetEl = list[index].el;
-      // Align section top flush with viewport top so previous section never peeks under sticky navbar
-      const targetY = index === 0 ? 0 : Math.max(0, targetEl.offsetTop);
+      const targetY = index === 0 ? 0 : Math.max(0, targetEl.offsetTop + 72);
 
       if (prefersReducedMotion) {
         window.scrollTo(0, targetY);
@@ -54,19 +51,14 @@ export function SectionSnapController({ children }: { children: ReactNode }) {
       isAnimatingRef.current = true;
       lastSnapAtRef.current = Date.now();
 
-      const startY = window.scrollY;
-      const controls = animate(startY, targetY, {
-        duration: SNAP_DURATION,
-        ease: SNAP_EASE,
-        onUpdate: (latest) => {
-          window.scrollTo(0, latest);
-        },
-        onComplete: () => {
-          isAnimatingRef.current = false;
-        },
+      window.scrollTo({
+        top: targetY,
+        behavior: "smooth",
       });
 
-      return () => controls.stop();
+      setTimeout(() => {
+        isAnimatingRef.current = false;
+      }, 700);
     },
     [prefersReducedMotion]
   );

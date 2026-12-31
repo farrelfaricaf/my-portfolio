@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Menu, Moon, Plus, Sun, X } from "lucide-react";
 import { APPLE_SPRING } from "@/components/motion/primitives";
 import { useTheme } from "@/components/theme/ThemeProvider";
@@ -11,7 +12,9 @@ import type { SocialLink } from "@/types/database";
 const BASE_NAV_LINKS = [
   { label: "ABOUT", href: "/#about" },
   { label: "EXPERIENCE", href: "/#experience" },
+  { label: "TOOLS", href: "/#tools" },
   { label: "WORKS", href: "/#work" },
+  { label: "CONTACT", href: "/#contact" },
 ];
 
 const FALLBACK_SOCIALS: SocialLink[] = [
@@ -47,19 +50,26 @@ export function Navbar({
   location,
   socialLinks,
   hasExperience = false,
+  hasTools = false,
 }: {
   fullName: string;
   location?: string | null;
   socialLinks?: SocialLink[];
   hasExperience?: boolean;
+  hasTools?: boolean;
 }) {
-  const navLinks = hasExperience
-    ? BASE_NAV_LINKS
-    : BASE_NAV_LINKS.filter((item) => item.label !== "EXPERIENCE");
+  const pathname = usePathname();
+  const prefersReducedMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [connectOpen, setConnectOpen] = useState(false);
   const connectRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
+
+  const navLinks = BASE_NAV_LINKS.filter((item) => {
+    if (item.label === "EXPERIENCE" && !hasExperience) return false;
+    if (item.label === "TOOLS" && !hasTools) return false;
+    return true;
+  });
 
   const links =
     socialLinks && socialLinks.length > 0 ? socialLinks : FALLBACK_SOCIALS;
@@ -83,23 +93,58 @@ export function Navbar({
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
 
+  function smoothScrollToY(targetY: number, nextHashUrl: string) {
+    window.scrollTo({
+      top: targetY,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+    window.history.replaceState(null, "", nextHashUrl);
+  }
+
+  function handleNavClick(
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) {
+    if (pathname !== "/") return;
+    const hash = href.split("#")[1];
+    if (!hash) return;
+
+    const target = document.getElementById(hash);
+    if (!target) return;
+
+    e.preventDefault();
+    setOpen(false);
+    const snapParent = target.closest<HTMLElement>("[data-snap-section]");
+    const targetY = Math.max(0, (snapParent ?? target).offsetTop + 72);
+    smoothScrollToY(targetY, href);
+  }
+
+  function handleBrandClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (pathname !== "/") return;
+    e.preventDefault();
+    setOpen(false);
+    smoothScrollToY(0, "/");
+  }
+
   return (
     <header className="sticky top-0 z-50 border-b border-black/[0.07] bg-[#FAF9F6]/85 backdrop-blur-xl transition-colors dark:border-white/[0.07] dark:bg-[#09090B]/85">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-10">
-        {/* Left: Wordmark + Technical Uppercase Nav */}
-        <div className="flex min-w-0 flex-1 items-center gap-8 lg:gap-12">
+        {/* Left: Wordmark + Complete Section Nav */}
+        <div className="flex min-w-0 flex-1 items-center gap-6 lg:gap-10">
           <Link
             href="/"
+            onClick={handleBrandClick}
             className="truncate font-serif text-lg tracking-tight text-zinc-950 transition-opacity hover:opacity-75 sm:text-2xl dark:text-white"
           >
             {fullName}
           </Link>
 
-          <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-5 lg:gap-7 md:flex" aria-label="Primary">
             {navLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={(e) => handleNavClick(e, item.href)}
                 className="font-mono text-[11px] tracking-[0.12em] text-zinc-500 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
               >
                 {item.label}
@@ -111,7 +156,7 @@ export function Navbar({
         {/* Right: Live Clock + Theme Toggle + CONNECT + Dropdown */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {clockText && (
-            <span className="hidden font-mono text-[11px] tracking-[0.08em] text-zinc-500 lg:inline-block dark:text-zinc-400">
+            <span className="hidden font-mono text-[11px] tracking-[0.08em] text-zinc-500 xl:inline-block dark:text-zinc-400">
               {clockText}
             </span>
           )}
@@ -205,7 +250,7 @@ export function Navbar({
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setOpen(false)}
+                  onClick={(e) => handleNavClick(e, item.href)}
                   className="rounded-lg px-3 py-2.5 font-mono text-xs tracking-[0.1em] text-zinc-700 hover:bg-black/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.05]"
                 >
                   {item.label}

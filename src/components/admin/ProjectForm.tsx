@@ -7,9 +7,19 @@ import { Upload, Loader2, ArrowLeft, Save, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { upsertProjectAction } from "@/lib/actions/portfolio";
-import { PROJECT_CATEGORIES, type Project } from "@/types/database";
+import { DEFAULT_CATEGORIES, type Project } from "@/types/database";
 
-export function ProjectForm({ project }: { project?: Project | null }) {
+export function ProjectForm({
+  project,
+  categories = DEFAULT_CATEGORIES,
+}: {
+  project?: Project | null;
+  categories?: string[];
+}) {
+  const categoryOptions =
+    project?.category && !categories.includes(project.category)
+      ? [project.category, ...categories]
+      : categories;
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [thumbnailUrl, setThumbnailUrl] = useState(project?.thumbnail_url ?? "");
@@ -314,15 +324,23 @@ export function ProjectForm({ project }: { project?: Project | null }) {
         <div className="space-y-6 lg:col-span-4">
           <div className="rounded-2xl border border-white/[0.08] bg-[#111114] p-6 space-y-5">
             <div>
-              <label className="mb-2 block text-xs font-medium text-zinc-300">
-                Category *
-              </label>
+              <div className="mb-2 flex items-center justify-between">
+                <label className="block text-xs font-medium text-zinc-300">
+                  Category *
+                </label>
+                <Link
+                  href="/admin/settings#categories"
+                  className="text-[11px] text-[#E6D5B8] hover:underline"
+                >
+                  Manage categories →
+                </Link>
+              </div>
               <select
                 name="category"
-                defaultValue={project?.category ?? "UI/UX"}
+                defaultValue={project?.category ?? categoryOptions[0] ?? "UI/UX"}
                 className="w-full rounded-xl border border-white/[0.1] bg-[#09090B] px-3.5 py-2.5 text-sm text-white focus:border-[#E6D5B8]/60 focus:outline-none"
               >
-                {PROJECT_CATEGORIES.map((cat) => (
+                {categoryOptions.map((cat) => (
                   <option key={cat} value={cat}>
                     {cat}
                   </option>

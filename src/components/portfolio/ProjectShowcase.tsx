@@ -6,11 +6,7 @@ import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { APPLE_SPRING, Reveal } from "@/components/motion/primitives";
-import {
-  PROJECT_CATEGORIES,
-  type Project,
-  type ProjectCategory,
-} from "@/types/database";
+import type { Project, ProjectCategory } from "@/types/database";
 
 type FilterValue = "All" | ProjectCategory;
 
@@ -30,8 +26,8 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const filters: FilterValue[] = useMemo(() => {
-    const present = new Set(projects.map((p) => p.category));
-    return ["All", ...PROJECT_CATEGORIES.filter((cat) => present.has(cat))];
+    const present = Array.from(new Set(projects.map((p) => p.category)));
+    return ["All", ...present];
   }, [projects]);
 
   const filtered = useMemo(() => {

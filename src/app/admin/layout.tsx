@@ -16,34 +16,34 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               Portfolio Admin
             </Link>
 
-            <nav className="flex items-center gap-1">
+            <nav className="flex items-center gap-1 overflow-x-auto">
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
               >
                 <FolderKanban className="h-3.5 w-3.5" />
                 <span>Projects</span>
               </Link>
               <Link
                 href="/admin/tools"
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
               >
                 <Wrench className="h-3.5 w-3.5" />
                 <span>Tools</span>
               </Link>
               <Link
                 href="/admin/experience"
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
               >
                 <Award className="h-3.5 w-3.5" />
                 <span>Experience</span>
               </Link>
               <Link
                 href="/admin/settings"
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
               >
                 <Settings className="h-3.5 w-3.5" />
-                <span>Profile &amp; Skills</span>
+                <span>Profile &amp; Categories</span>
               </Link>
             </nav>
           </div>

@@ -26,6 +26,7 @@ export const DEFAULT_PROFILE: ProfileSettings = {
     { label: "LinkedIn", url: "https://linkedin.com" },
     { label: "Instagram", url: "https://instagram.com" },
   ],
+  categories: ["UI/UX", "Data Science", "Engineering", "Other"],
   skills_uiux: [
     "Product Design",
     "Design Systems",

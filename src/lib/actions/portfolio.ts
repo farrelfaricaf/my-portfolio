@@ -208,6 +208,12 @@ export async function updateProfileAction(
       github_url: String(formData.get("github_url") ?? "").trim() || null,
       linkedin_url: String(formData.get("linkedin_url") ?? "").trim() || null,
       social_links: parseSocialLinks(formData.get("social_links")),
+      categories: (() => {
+        const parsed = parseCsvList(formData.get("categories"));
+        return parsed.length > 0
+          ? parsed
+          : ["UI/UX", "Data Science", "Engineering", "Other"];
+      })(),
       skills_uiux: parseCsvList(formData.get("skills_uiux")),
       skills_data: parseCsvList(formData.get("skills_data")),
       skills_eng: parseCsvList(formData.get("skills_eng")),

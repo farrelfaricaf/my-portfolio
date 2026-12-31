@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -9,9 +9,9 @@ import {
   Code2,
   Cpu,
   Database,
-  PenTool,
   Layers,
   Pause,
+  PenTool,
   Play,
   Sparkles,
   Terminal,
@@ -43,10 +43,10 @@ function DefaultToolGlyph({
   if (lower.includes("framer") || lower.includes("motion")) {
     return <Sparkles className={iconClass} style={{ color }} />;
   }
-  if (lower.includes("tailwind") || category === "UI/UX") {
+  if (lower.includes("tailwind") || category.toLowerCase().includes("ui")) {
     return <Layers className={iconClass} style={{ color }} />;
   }
-  if (category === "Data Science") {
+  if (category.toLowerCase().includes("data")) {
     return <Cpu className={iconClass} style={{ color }} />;
   }
   return <Code2 className={iconClass} style={{ color }} />;
@@ -67,6 +67,7 @@ function getServerIsMobileSnapshot() {
 }
 
 export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoplay, setAutoplay] = useState(true);
   const isMobile = useSyncExternalStore(
@@ -75,22 +76,38 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
     getServerIsMobileSnapshot
   );
 
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(tools.map((t) => t.category)));
+    return ["All", ...unique];
+  }, [tools]);
+
+  const filteredTools = useMemo(() => {
+    if (selectedCategory === "All") return tools;
+    return tools.filter((t) => t.category === selectedCategory);
+  }, [tools, selectedCategory]);
+
   useEffect(() => {
-    if (!autoplay || tools.length <= 1) return;
+    if (!autoplay || filteredTools.length <= 1) return;
     const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % tools.length);
+      setActiveIndex((prev) => (prev + 1) % filteredTools.length);
     }, 3400);
     return () => clearInterval(timer);
-  }, [autoplay, tools.length]);
+  }, [autoplay, filteredTools.length]);
 
   if (tools.length === 0) return null;
 
-  const safeIndex = activeIndex % tools.length;
-  const activeTool = tools[safeIndex];
+  const safeIndex =
+    filteredTools.length > 0 ? activeIndex % filteredTools.length : 0;
+  const activeTool = filteredTools[safeIndex] ?? tools[0];
 
-  // Compute circular relative offset in [-floor(n/2), floor(n/2)]
+  function handleSelectCategory(cat: string) {
+    setSelectedCategory(cat);
+    setActiveIndex(0);
+  }
+
   function getRelativeOffset(idx: number) {
-    const len = tools.length;
+    const len = filteredTools.length;
+    if (len === 0) return 0;
     let diff = idx - safeIndex;
     if (diff > len / 2) diff -= len;
     if (diff < -len / 2) diff += len;
@@ -102,11 +119,14 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
       id="tools"
       tabIndex={0}
       onKeyDown={(e) => {
+        if (filteredTools.length <= 1) return;
         if (e.key === "ArrowLeft") {
-          setActiveIndex((prev) => (prev - 1 + tools.length) % tools.length);
+          setActiveIndex(
+            (prev) => (prev - 1 + filteredTools.length) % filteredTools.length
+          );
           setAutoplay(false);
         } else if (e.key === "ArrowRight") {
-          setActiveIndex((prev) => (prev + 1) % tools.length);
+          setActiveIndex((prev) => (prev + 1) % filteredTools.length);
           setAutoplay(false);
         }
       }}
@@ -123,7 +143,7 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-6 sm:px-10">
-        {/* Section Header + Top Pill Tabs */}
+        {/* Section Header + Category Filter Pills */}
         <Reveal>
           <div className="flex flex-col items-center text-center">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-600 dark:text-zinc-400">
@@ -133,18 +153,21 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
               Tools I craft &amp; analyze with.
             </h2>
 
-            <div className="mt-6 inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full border border-zinc-300/80 bg-white/80 p-1 shadow-xs backdrop-blur-xl dark:border-white/[0.12] dark:bg-white/[0.05]">
-              {tools.map((tool, idx) => {
-                const isSelected = idx === safeIndex;
+            <div
+              className="mt-6 inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full border border-zinc-300/80 bg-white/80 p-1 shadow-xs backdrop-blur-xl dark:border-white/[0.12] dark:bg-white/[0.05]"
+              role="tablist"
+              aria-label="Filter tools by category"
+            >
+              {categories.map((cat) => {
+                const isSelected = selectedCategory === cat;
                 return (
                   <button
-                    key={tool.id}
+                    key={cat}
                     type="button"
-                    onClick={() => {
-                      setActiveIndex(idx);
-                      setAutoplay(false);
-                    }}
-                    className={`relative rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => handleSelectCategory(cat)}
+                    className={`relative rounded-full px-4 py-1 text-xs font-medium transition-colors ${
                       isSelected
                         ? "text-white dark:text-[#09090B]"
                         : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
@@ -152,12 +175,12 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
                   >
                     {isSelected && (
                       <motion.span
-                        layoutId="tools-pill-active"
+                        layoutId="tools-category-pill"
                         transition={APPLE_SPRING}
                         className="absolute inset-0 rounded-full bg-zinc-950 dark:bg-white"
                       />
                     )}
-                    <span className="relative z-10">{tool.name}</span>
+                    <span className="relative z-10">{cat}</span>
                   </button>
                 );
               })}
@@ -167,7 +190,7 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
 
         {/* Interactive Arc Fan Card Carousel */}
         <div className="relative mt-8 flex h-[270px] items-center justify-center sm:mt-10 sm:h-[340px]">
-          {tools.map((tool, idx) => {
+          {filteredTools.map((tool, idx) => {
             const offset = getRelativeOffset(idx);
             const absOffset = Math.abs(offset);
             const isVisible = absOffset <= 3;
@@ -207,7 +230,6 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
                     : "border-zinc-200/70 bg-white/80 shadow-lg shadow-black/[0.07] hover:bg-white/90 dark:border-white/10 dark:bg-[#141418]/90 dark:hover:bg-[#18181D]"
                 }`}
               >
-                {/* Soft inner glow behind the icon */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-2xl transition-opacity group-hover:opacity-55"
@@ -218,7 +240,6 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
                   {tool.category}
                 </span>
 
-                {/* Center Software Icon */}
                 <div className="relative z-10 flex h-20 w-20 items-center justify-center rounded-2xl border border-zinc-200/80 bg-white shadow-sm sm:h-24 sm:w-24 dark:border-white/[0.1] dark:bg-[#111114]/80">
                   {tool.icon_url ? (
                     <Image
@@ -245,48 +266,55 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
           })}
         </div>
 
-        {/* Bottom Spotlight Bar (Stride style: Arrows + Name + Outlined Index + Autoplay) */}
+        {/* Bottom Spotlight Bar */}
         <div className="mt-4 flex flex-col items-center justify-between gap-6 border-t border-black/[0.07] pt-6 sm:flex-row dark:border-white/[0.08]">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              aria-label="Previous tool"
-              onClick={() => {
-                setActiveIndex((prev) => (prev - 1 + tools.length) % tools.length);
-                setAutoplay(false);
-              }}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-300 bg-white/90 text-zinc-900 shadow-xs backdrop-blur-md transition-colors hover:border-zinc-400 hover:bg-white dark:border-white/[0.15] dark:bg-white/[0.07] dark:text-white dark:hover:bg-white/[0.14]"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="Next tool"
-              onClick={() => {
-                setActiveIndex((prev) => (prev + 1) % tools.length);
-                setAutoplay(false);
-              }}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-300 bg-white/90 text-zinc-900 shadow-xs backdrop-blur-md transition-colors hover:border-zinc-400 hover:bg-white dark:border-white/[0.15] dark:bg-white/[0.07] dark:text-white dark:hover:bg-white/[0.14]"
-            >
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setAutoplay((prev) => !prev)}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-zinc-300 bg-white/90 px-3.5 font-mono text-[11px] uppercase tracking-wider text-zinc-800 shadow-xs backdrop-blur-md transition-colors hover:border-zinc-400 hover:bg-white dark:border-white/[0.15] dark:bg-white/[0.07] dark:text-zinc-200 dark:hover:bg-white/[0.14]"
-            >
-              {autoplay ? (
-                <>
-                  <Pause className="h-3 w-3" />
-                  <span>Autoplay</span>
-                </>
-              ) : (
-                <>
-                  <Play className="h-3 w-3" />
-                  <span>Paused</span>
-                </>
-              )}
-            </button>
+            {filteredTools.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Previous tool"
+                  onClick={() => {
+                    setActiveIndex(
+                      (prev) =>
+                        (prev - 1 + filteredTools.length) % filteredTools.length
+                    );
+                    setAutoplay(false);
+                  }}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-300 bg-white/90 text-zinc-900 shadow-xs backdrop-blur-md transition-colors hover:border-zinc-400 hover:bg-white dark:border-white/[0.15] dark:bg-white/[0.07] dark:text-white dark:hover:bg-white/[0.14]"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next tool"
+                  onClick={() => {
+                    setActiveIndex((prev) => (prev + 1) % filteredTools.length);
+                    setAutoplay(false);
+                  }}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-300 bg-white/90 text-zinc-900 shadow-xs backdrop-blur-md transition-colors hover:border-zinc-400 hover:bg-white dark:border-white/[0.15] dark:bg-white/[0.07] dark:text-white dark:hover:bg-white/[0.14]"
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAutoplay((prev) => !prev)}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-zinc-300 bg-white/90 px-3.5 font-mono text-[11px] uppercase tracking-wider text-zinc-800 shadow-xs backdrop-blur-md transition-colors hover:border-zinc-400 hover:bg-white dark:border-white/[0.15] dark:bg-white/[0.07] dark:text-zinc-200 dark:hover:bg-white/[0.14]"
+                >
+                  {autoplay ? (
+                    <>
+                      <Pause className="h-3 w-3" />
+                      <span>Autoplay</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-3 w-3" />
+                      <span>Paused</span>
+                    </>
+                  )}
+                </button>
+              </>
+            )}
           </div>
 
           <div className="flex items-baseline gap-4">

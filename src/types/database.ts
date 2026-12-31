@@ -1,4 +1,4 @@
-export type ProjectCategory = "UI/UX" | "Data Science" | "Engineering" | "Other";
+export type ProjectCategory = string;
 
 export interface ProjectMetric {
   label: string;
@@ -47,6 +47,7 @@ export interface ProfileSettings {
   github_url: string | null;
   linkedin_url: string | null;
   social_links?: SocialLink[];
+  categories?: string[];
   skills_uiux: string[];
   skills_data: string[];
   skills_eng: string[];
@@ -105,9 +106,11 @@ export interface AchievementItem {
   created_at: string;
 }
 
-export const PROJECT_CATEGORIES: ProjectCategory[] = [
+export const DEFAULT_CATEGORIES: string[] = [
   "UI/UX",
   "Data Science",
   "Engineering",
   "Other",
 ];
+
+export const PROJECT_CATEGORIES: ProjectCategory[] = DEFAULT_CATEGORIES;

@@ -1,14 +1,21 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createToolAction, deleteToolAction } from "@/lib/actions/portfolio";
-import { PROJECT_CATEGORIES, type ToolItem } from "@/types/database";
+import { DEFAULT_CATEGORIES, type ToolItem } from "@/types/database";
 
-export function ToolsManager({ tools }: { tools: ToolItem[] }) {
+export function ToolsManager({
+  tools,
+  categories = DEFAULT_CATEGORIES,
+}: {
+  tools: ToolItem[];
+  categories?: string[];
+}) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [iconUrl, setIconUrl] = useState("");
@@ -107,13 +114,21 @@ export function ToolsManager({ tools }: { tools: ToolItem[] }) {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs text-zinc-300">Category *</label>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className="block text-xs text-zinc-300">Category *</label>
+              <Link
+                href="/admin/settings#categories"
+                className="text-[11px] text-[#E6D5B8] hover:underline"
+              >
+                Manage →
+              </Link>
+            </div>
             <select
               name="category"
-              defaultValue="Data Science"
+              defaultValue={categories[0] ?? "Data Science"}
               className="w-full rounded-xl border border-white/[0.1] bg-[#09090B] px-3.5 py-2.5 text-sm text-white focus:border-[#E6D5B8]/60 focus:outline-none"
             >
-              {PROJECT_CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
                 </option>

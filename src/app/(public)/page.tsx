@@ -35,6 +35,7 @@ async function PortfolioContent() {
         location={profile.location}
         socialLinks={profile.social_links}
         hasExperience={hasExperience}
+        hasTools={tools.length > 0}
       />
       <SectionSnapController>
         <main>

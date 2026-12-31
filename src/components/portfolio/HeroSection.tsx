@@ -223,6 +223,20 @@ export function HeroSection({
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3 md:justify-start">
               <Link
                 href="/#work"
+                onClick={(e) => {
+                  const workEl = document.getElementById("work");
+                  if (!workEl) return;
+                  e.preventDefault();
+                  const snapParent = workEl.closest<HTMLElement>(
+                    "[data-snap-section]"
+                  );
+                  const targetY = Math.max(0, (snapParent ?? workEl).offsetTop + 72);
+                  window.scrollTo({
+                    top: targetY,
+                    behavior: prefersReducedMotion ? "auto" : "smooth",
+                  });
+                  window.history.replaceState(null, "", "/#work");
+                }}
                 className="group inline-flex items-center gap-2.5 rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-medium text-white transition-transform duration-150 hover:bg-zinc-800 active:scale-[0.98] dark:bg-[#FAFAFA] dark:text-[#09090B] dark:hover:bg-[#E6D5B8]"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15 dark:bg-black/10">
