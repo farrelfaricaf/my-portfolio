@@ -112,22 +112,14 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
       }}
       className="relative scroll-mt-20 overflow-hidden border-b border-black/[0.025] bg-[#F7F6F2] py-20 transition-colors focus-visible:outline-none sm:py-32 dark:border-white/[0.03] dark:bg-[#0B0B0E]"
     >
-      {/* Dynamic Color-Adaptive Glassmorphism Glow */}
+      {/* Dynamic Color-Adaptive Glassmorphism Glow (GPU-friendly radial gradients) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div
-          className="absolute left-1/2 top-1/2 h-[440px] w-[580px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-[120px] transition-colors duration-700 dark:opacity-28"
-          style={{ backgroundColor: activeTool.accent_color }}
+          className="absolute inset-0 opacity-25 transition-[background] duration-700 dark:opacity-20"
+          style={{
+            background: `radial-gradient(600px circle at 50% 52%, ${activeTool.accent_color}, transparent 70%), radial-gradient(380px circle at 18% 24%, ${activeTool.accent_color}, transparent 70%), radial-gradient(420px circle at 84% 78%, ${activeTool.accent_color}, transparent 70%)`,
+          }}
         />
-        <div
-          className="absolute left-[18%] top-[22%] h-64 w-64 rounded-full opacity-20 blur-[100px] transition-colors duration-700 dark:opacity-20"
-          style={{ backgroundColor: activeTool.accent_color }}
-        />
-        <div
-          className="absolute right-[16%] bottom-[18%] h-72 w-72 rounded-full opacity-20 blur-[110px] transition-colors duration-700 dark:opacity-20"
-          style={{ backgroundColor: activeTool.accent_color }}
-        />
-        {/* Frosted glass veil */}
-        <div className="absolute inset-0 bg-white/35 backdrop-blur-3xl dark:bg-[#09090B]/45" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-6 sm:px-10">
@@ -209,10 +201,10 @@ export function ToolsShowcase({ tools }: { tools: ToolItem[] }) {
                   zIndex: 30 - absOffset,
                 }}
                 aria-label={`Select ${tool.name}`}
-                className={`group absolute flex h-[220px] w-[165px] flex-col items-center justify-between rounded-3xl border p-5 backdrop-blur-2xl transition-shadow sm:h-[260px] sm:w-[195px] ${
+                className={`group absolute flex h-[220px] w-[165px] flex-col items-center justify-between rounded-3xl border p-5 transition-shadow sm:h-[260px] sm:w-[195px] ${
                   isCenter
-                    ? "border-zinc-200/90 bg-white/90 shadow-[0_24px_60px_rgba(0,0,0,0.14)] dark:border-white/25 dark:bg-white/[0.12] dark:shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
-                    : "border-zinc-200/70 bg-white/70 shadow-lg shadow-black/[0.07] hover:bg-white/85 dark:border-white/10 dark:bg-white/[0.05] dark:hover:bg-white/[0.09]"
+                    ? "border-zinc-200/90 bg-white/90 shadow-[0_24px_60px_rgba(0,0,0,0.14)] backdrop-blur-md dark:border-white/25 dark:bg-white/[0.12] dark:shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
+                    : "border-zinc-200/70 bg-white/80 shadow-lg shadow-black/[0.07] hover:bg-white/90 dark:border-white/10 dark:bg-[#141418]/90 dark:hover:bg-[#18181D]"
                 }`}
               >
                 {/* Soft inner glow behind the icon */}

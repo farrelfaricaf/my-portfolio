@@ -6,6 +6,8 @@ import {
   getPublicTools,
   getPublishedProjects,
 } from "@/lib/data";
+import { SectionSnapController } from "@/components/motion/SectionSnapController";
+import { SectionStage } from "@/components/motion/SectionStage";
 import { Navbar } from "@/components/portfolio/Navbar";
 import { HeroSection } from "@/components/portfolio/HeroSection";
 import { BentoAbout } from "@/components/portfolio/BentoAbout";
@@ -34,17 +36,40 @@ async function PortfolioContent() {
         socialLinks={profile.social_links}
         hasExperience={hasExperience}
       />
-      <main>
-        <HeroSection profile={profile} projects={projects} />
-        <BentoAbout profile={profile} />
-        <ExperienceSection
-          experiences={experiences}
-          achievements={achievements}
-        />
-        <ToolsShowcase tools={tools} />
-        <ProjectShowcase projects={projects} />
-      </main>
-      <FooterContact profile={profile} />
+      <SectionSnapController>
+        <main>
+          <SectionStage id="home" label="Home" isHero>
+            <HeroSection profile={profile} projects={projects} />
+          </SectionStage>
+
+          <SectionStage id="about" label="About">
+            <BentoAbout profile={profile} />
+          </SectionStage>
+
+          {hasExperience && (
+            <SectionStage id="experience" label="Experience">
+              <ExperienceSection
+                experiences={experiences}
+                achievements={achievements}
+              />
+            </SectionStage>
+          )}
+
+          {tools.length > 0 && (
+            <SectionStage id="tools" label="Tools">
+              <ToolsShowcase tools={tools} />
+            </SectionStage>
+          )}
+
+          <SectionStage id="work" label="Folio">
+            <ProjectShowcase projects={projects} />
+          </SectionStage>
+        </main>
+
+        <SectionStage id="contact" label="Contact">
+          <FooterContact profile={profile} />
+        </SectionStage>
+      </SectionSnapController>
     </>
   );
 }

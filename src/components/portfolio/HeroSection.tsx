@@ -19,9 +19,24 @@ export function HeroSection({
   projects: Project[];
 }) {
   const prefersReducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const progressRef = useRef(0);
   const pausedRef = useRef(false);
+  const inViewRef = useRef(true);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inViewRef.current = entry.isIntersecting;
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const slots = useMemo(() => {
     if (projects.length === 0) return [];
@@ -53,7 +68,13 @@ export function HeroSection({
   }, [slots]);
 
   useAnimationFrame((_, delta) => {
-    if (prefersReducedMotion || pausedRef.current || slots.length === 0) return;
+    if (
+      prefersReducedMotion ||
+      pausedRef.current ||
+      !inViewRef.current ||
+      slots.length === 0
+    )
+      return;
 
     progressRef.current = (progressRef.current + delta * TRACK_SPEED) % 1;
 
@@ -77,7 +98,10 @@ export function HeroSection({
   });
 
   return (
-    <section className="relative flex flex-col justify-between overflow-hidden border-b border-black/[0.025] bg-[#FAF9F6] transition-colors md:min-h-[calc(100vh-4rem)] dark:border-white/[0.03] dark:bg-[#09090B]">
+    <section
+      ref={sectionRef}
+      className="relative flex flex-col justify-between overflow-hidden border-b border-black/[0.025] bg-[#FAF9F6] transition-colors md:min-h-[calc(100vh-4rem)] dark:border-white/[0.03] dark:bg-[#09090B]"
+    >
       {/* Top Status Strip */}
       <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 pt-5 text-xs text-zinc-600 sm:px-10 sm:pt-6 dark:text-zinc-400">
         <div className="inline-flex items-center gap-2">
