@@ -102,6 +102,24 @@ export function HeroSection({
       ref={sectionRef}
       className="relative flex flex-col justify-between overflow-hidden border-b border-black/[0.025] bg-[#FAF9F6] transition-colors md:min-h-[calc(100vh-4rem)] dark:border-white/[0.03] dark:bg-[#09090B]"
     >
+      {/* Ambient Studio Spotlight Halo behind Marquee & Portrait (GPU-friendly radial-gradient) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 opacity-100 dark:opacity-0"
+        style={{
+          background:
+            "radial-gradient(640px circle at 50% 42%, rgba(230, 213, 184, 0.36), rgba(214, 211, 209, 0.14) 48%, transparent 74%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 opacity-0 dark:opacity-100"
+        style={{
+          background:
+            "radial-gradient(640px circle at 50% 42%, rgba(230, 213, 184, 0.15), rgba(148, 163, 184, 0.06) 46%, transparent 74%)",
+        }}
+      />
+
       {/* Top Status Strip */}
       <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 pt-5 text-xs text-zinc-600 sm:px-10 sm:pt-6 dark:text-zinc-400">
         <div className="inline-flex items-center gap-2">
@@ -139,13 +157,32 @@ export function HeroSection({
                 className="absolute h-28 w-44 overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-[0_12px_30px_rgba(0,0,0,0.08)] will-change-transform sm:h-36 sm:w-56 md:h-40 md:w-64 dark:border-white/[0.12] dark:bg-[#141418] dark:shadow-black/50"
               >
                 {project.thumbnail_url ? (
-                  <Image
-                    src={project.thumbnail_url}
-                    alt={project.title}
-                    fill
-                    sizes="256px"
-                    className="object-cover"
-                  />
+                  <>
+                    <Image
+                      src={project.thumbnail_url}
+                      alt={project.title}
+                      fill
+                      sizes="256px"
+                      className="object-cover opacity-85 dark:opacity-80"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-zinc-950/25 via-45% to-transparent"
+                    />
+                    <div className="relative z-10 flex h-full flex-col justify-between p-3 sm:p-4">
+                      <span className="w-fit rounded-full border border-white/25 bg-black/50 px-2 py-0.5 font-mono text-[9px] text-white backdrop-blur-sm sm:px-2.5 sm:text-[10px]">
+                        {project.category}
+                      </span>
+                      <div>
+                        <p className="line-clamp-1 font-serif text-sm leading-snug text-white sm:text-base">
+                          {project.title}
+                        </p>
+                        <p className="mt-0.5 line-clamp-1 text-[10px] text-zinc-200/90 sm:text-[11px]">
+                          {project.tagline}
+                        </p>
+                      </div>
+                    </div>
+                  </>
                 ) : (
                   <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-stone-100 via-white to-zinc-100 p-3 sm:p-4 dark:from-[#18181D] dark:via-[#111114] dark:to-[#1D1B18]">
                     <span className="w-fit rounded-full border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[9px] text-zinc-800 sm:px-2.5 sm:text-[10px] dark:border-white/[0.1] dark:bg-black/40 dark:text-zinc-300">
