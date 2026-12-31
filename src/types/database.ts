@@ -5,6 +5,11 @@ export interface ProjectMetric {
   value: string;
 }
 
+export interface ProjectLink {
+  label: string;
+  url: string;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -20,6 +25,7 @@ export interface Project {
   demo_url: string | null;
   repo_url: string | null;
   figma_url: string | null;
+  links?: ProjectLink[];
   is_featured: boolean;
   is_published: boolean;
   sort_order: number;

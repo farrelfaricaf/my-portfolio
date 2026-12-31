@@ -19,6 +19,7 @@ create table if not exists public.projects (
   demo_url text,
   repo_url text,
   figma_url text,
+  links jsonb not null default '[]'::jsonb,
   is_featured boolean not null default false,
   is_published boolean not null default false,
   sort_order integer not null default 0,

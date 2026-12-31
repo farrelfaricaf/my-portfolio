@@ -3,11 +3,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { Upload, Loader2, ArrowLeft, Save, Trash2 } from "lucide-react";
+import { Upload, Loader2, ArrowLeft, Plus, Save, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { upsertProjectAction } from "@/lib/actions/portfolio";
-import { DEFAULT_CATEGORIES, type Project } from "@/types/database";
+import { DEFAULT_CATEGORIES, type Project, type ProjectLink } from "@/types/database";
+
+function getInitialLinks(project?: Project | null): ProjectLink[] {
+  if (project?.links && project.links.length > 0) return project.links;
+  const legacy: ProjectLink[] = [];
+  if (project?.demo_url) legacy.push({ label: "Live Demo", url: project.demo_url });
+  if (project?.repo_url) legacy.push({ label: "GitHub / Notebook", url: project.repo_url });
+  if (project?.figma_url) legacy.push({ label: "Figma Prototype", url: project.figma_url });
+  return legacy.length > 0 ? legacy : [{ label: "", url: "" }];
+}
 
 export function ProjectForm({
   project,
@@ -25,6 +34,9 @@ export function ProjectForm({
   const [thumbnailUrl, setThumbnailUrl] = useState(project?.thumbnail_url ?? "");
   const [galleryUrls, setGalleryUrls] = useState<string[]>(
     project?.gallery_urls ?? []
+  );
+  const [links, setLinks] = useState<ProjectLink[]>(() =>
+    getInitialLinks(project)
   );
   const [uploading, setUploading] = useState(false);
   const [uploadingGallery, setUploadingGallery] = useState(false);
@@ -416,41 +428,78 @@ export function ProjectForm({
             </div>
 
             <div className="space-y-3 border-t border-white/[0.06] pt-4">
-              <div>
-                <label className="mb-1.5 block text-xs text-zinc-400">
-                  Live Demo URL
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-medium text-zinc-300">
+                  Project Links (Optional)
                 </label>
-                <input
-                  name="demo_url"
-                  type="url"
-                  defaultValue={project?.demo_url ?? ""}
-                  placeholder="https://..."
-                  className="w-full rounded-xl border border-white/[0.1] bg-[#09090B] px-3 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-[#E6D5B8]/60 focus:outline-none"
-                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLinks((prev) => [...prev, { label: "", url: "" }])
+                  }
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/[0.12] bg-white/[0.04] px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-white/[0.1]"
+                >
+                  <Plus className="h-3 w-3" />
+                  <span>Add link</span>
+                </button>
               </div>
-              <div>
-                <label className="mb-1.5 block text-xs text-zinc-400">
-                  GitHub / Notebook URL
-                </label>
-                <input
-                  name="repo_url"
-                  type="url"
-                  defaultValue={project?.repo_url ?? ""}
-                  placeholder="https://github.com/..."
-                  className="w-full rounded-xl border border-white/[0.1] bg-[#09090B] px-3 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-[#E6D5B8]/60 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="mb-1.5 block text-xs text-zinc-400">
-                  Figma Prototype URL
-                </label>
-                <input
-                  name="figma_url"
-                  type="url"
-                  defaultValue={project?.figma_url ?? ""}
-                  placeholder="https://figma.com/..."
-                  className="w-full rounded-xl border border-white/[0.1] bg-[#09090B] px-3 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-[#E6D5B8]/60 focus:outline-none"
-                />
+
+              <input
+                type="hidden"
+                name="links_json"
+                value={JSON.stringify(links)}
+              />
+
+              <div className="space-y-2.5">
+                {links.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="space-y-2 rounded-xl border border-white/[0.08] bg-[#09090B] p-3"
+                  >
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={item.label}
+                        onChange={(e) =>
+                          setLinks((prev) =>
+                            prev.map((row, rIdx) =>
+                              rIdx === idx
+                                ? { ...row, label: e.target.value }
+                                : row
+                            )
+                          )
+                        }
+                        placeholder="Judul link (misal: Live Dashboard, GitHub, Colab)"
+                        className="w-full rounded-lg border border-white/[0.1] bg-[#111114] px-2.5 py-1.5 text-xs text-white placeholder:text-zinc-600 focus:border-[#E6D5B8]/60 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLinks((prev) =>
+                            prev.filter((_, rIdx) => rIdx !== idx)
+                          )
+                        }
+                        aria-label="Remove link"
+                        className="rounded-lg p-1.5 text-zinc-500 hover:bg-white/[0.06] hover:text-red-300"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <input
+                      type="url"
+                      value={item.url}
+                      onChange={(e) =>
+                        setLinks((prev) =>
+                          prev.map((row, rIdx) =>
+                            rIdx === idx ? { ...row, url: e.target.value } : row
+                          )
+                        )
+                      }
+                      placeholder="https://..."
+                      className="w-full rounded-lg border border-white/[0.1] bg-[#111114] px-2.5 py-1.5 font-mono text-[11px] text-zinc-300 placeholder:text-zinc-600 focus:border-[#E6D5B8]/60 focus:outline-none"
+                    />
+                  </div>
+                ))}
               </div>
             </div>
 

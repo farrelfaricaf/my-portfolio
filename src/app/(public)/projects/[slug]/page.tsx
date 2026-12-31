@@ -4,10 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ReactMarkdown from "react-markdown";
-import { ArrowLeft, ArrowUpRight, Code2, Globe, Layers } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ExternalLink } from "lucide-react";
 import { getProjectBySlug, getPublicProfile } from "@/lib/data";
 import { Navbar } from "@/components/portfolio/Navbar";
 import { FooterContact } from "@/components/portfolio/FooterContact";
+import { ProjectGalleryCarousel } from "@/components/portfolio/ProjectGalleryCarousel";
 
 async function CaseStudyContent({
   params,
@@ -23,6 +24,21 @@ async function CaseStudyContent({
   if (!project) {
     notFound();
   }
+
+  const projectLinks =
+    project.links && project.links.length > 0
+      ? project.links
+      : [
+          ...(project.demo_url
+            ? [{ label: "Live Demo", url: project.demo_url }]
+            : []),
+          ...(project.figma_url
+            ? [{ label: "Figma Prototype", url: project.figma_url }]
+            : []),
+          ...(project.repo_url
+            ? [{ label: "Source / Notebook", url: project.repo_url }]
+            : []),
+        ];
 
   return (
     <>
@@ -62,44 +78,25 @@ async function CaseStudyContent({
             {project.summary}
           </p>
 
-          {(project.demo_url || project.repo_url || project.figma_url) && (
+          {projectLinks.length > 0 && (
             <div className="mt-8 flex flex-wrap gap-3">
-              {project.demo_url && (
+              {projectLinks.map((item, idx) => (
                 <a
-                  href={project.demo_url}
+                  key={`${item.label}-${idx}`}
+                  href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-[#FAFAFA] dark:text-[#09090B] dark:hover:bg-[#E6D5B8]"
+                  className={
+                    idx === 0
+                      ? "inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-[#FAFAFA] dark:text-[#09090B] dark:hover:bg-[#E6D5B8]"
+                      : "inline-flex items-center gap-2 rounded-full border border-black/[0.12] bg-white px-5 py-2.5 text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-white/[0.12] dark:bg-white/[0.03] dark:text-zinc-200 dark:hover:bg-white/[0.07]"
+                  }
                 >
-                  <Globe className="h-3.5 w-3.5" />
-                  <span>Live Demo</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  <span>{item.label}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
-              )}
-              {project.figma_url && (
-                <a
-                  href={project.figma_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-black/[0.12] bg-white px-5 py-2.5 text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-white/[0.12] dark:bg-white/[0.03] dark:text-zinc-200 dark:hover:bg-white/[0.07]"
-                >
-                  <Layers className="h-3.5 w-3.5" />
-                  <span>Figma Prototype</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              )}
-              {project.repo_url && (
-                <a
-                  href={project.repo_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-black/[0.12] bg-white px-5 py-2.5 text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-white/[0.12] dark:bg-white/[0.03] dark:text-zinc-200 dark:hover:bg-white/[0.07]"
-                >
-                  <Code2 className="h-3.5 w-3.5" />
-                  <span>Source / Notebook</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              )}
+              ))}
             </div>
           )}
         </header>
@@ -123,13 +120,13 @@ async function CaseStudyContent({
         )}
 
         {project.thumbnail_url && (
-          <div className="relative mt-10 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-white dark:border-white/[0.08] dark:bg-[#111114]">
+          <div className="relative mt-10 aspect-video w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-zinc-100/80 dark:border-white/[0.08] dark:bg-[#111114]">
             <Image
               src={project.thumbnail_url}
               alt={project.title}
               fill
               sizes="(max-width: 896px) 100vw, 896px"
-              className="object-cover"
+              className="object-contain"
               priority
             />
           </div>
@@ -139,7 +136,7 @@ async function CaseStudyContent({
           <ReactMarkdown>{project.content_md}</ReactMarkdown>
         </article>
 
-        {/* Optional Visualizations & Artifacts Gallery */}
+        {/* Optional Visualizations & Artifacts Carousel + Lightbox */}
         {project.gallery_urls && project.gallery_urls.length > 0 && (
           <section className="mt-16 border-t border-black/[0.08] pt-12 dark:border-white/[0.08]">
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400">
@@ -149,22 +146,10 @@ async function CaseStudyContent({
               Screens, charts &amp; process views.
             </h2>
 
-            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {project.gallery_urls.map((url, idx) => (
-                <div
-                  key={`${url}-${idx}`}
-                  className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-sm dark:border-white/[0.08] dark:bg-[#111114]"
-                >
-                  <Image
-                    src={url}
-                    alt={`${project.title} visualization ${idx + 1}`}
-                    fill
-                    sizes="(max-width: 640px) 100vw, 440px"
-                    className="object-cover"
-                  />
-                </div>
-              ))}
-            </div>
+            <ProjectGalleryCarousel
+              images={project.gallery_urls}
+              title={project.title}
+            />
           </section>
         )}
       </main>

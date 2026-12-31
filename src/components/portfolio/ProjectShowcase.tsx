@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
@@ -10,16 +9,31 @@ import type { Project, ProjectCategory } from "@/types/database";
 
 type FilterValue = "All" | ProjectCategory;
 
-const COVER_ACCENTS: Record<ProjectCategory, string> = {
-  "UI/UX":
-    "from-stone-900 via-zinc-800 to-neutral-900 text-stone-100 border-stone-700/60",
-  "Data Science":
-    "from-slate-900 via-indigo-950 to-zinc-900 text-slate-100 border-indigo-800/50",
-  Engineering:
-    "from-emerald-950 via-zinc-900 to-neutral-950 text-emerald-50 border-emerald-800/50",
-  Other:
-    "from-amber-950 via-stone-900 to-neutral-950 text-amber-50 border-amber-800/50",
-};
+const BOOK_PALETTES = [
+  "from-slate-900 via-indigo-950 to-zinc-900 text-slate-100 border-indigo-800/50", // Deep Indigo
+  "from-stone-900 via-neutral-800 to-zinc-950 text-stone-100 border-stone-700/60", // Charcoal Obsidian
+  "from-emerald-950 via-teal-950 to-zinc-950 text-emerald-50 border-emerald-800/50", // Forest Emerald
+  "from-rose-950 via-stone-900 to-neutral-950 text-rose-50 border-rose-800/40", // Warm Burgundy
+  "from-amber-950 via-stone-900 to-neutral-950 text-amber-50 border-amber-800/50", // Terracotta Amber
+  "from-sky-950 via-slate-900 to-zinc-950 text-sky-50 border-sky-800/50", // Slate Cobalt
+];
+
+function getBookCoverClass(category: string): string {
+  const lower = category.toLowerCase();
+  if (lower.includes("data")) return BOOK_PALETTES[0];
+  if (lower.includes("ui") || lower.includes("ux") || lower.includes("design"))
+    return BOOK_PALETTES[1];
+  if (lower.includes("eng") || lower.includes("web") || lower.includes("dev"))
+    return BOOK_PALETTES[2];
+  if (lower.includes("research") || lower.includes("ai"))
+    return BOOK_PALETTES[3];
+
+  let hash = 0;
+  for (let i = 0; i < category.length; i++) {
+    hash = (hash * 31 + category.charCodeAt(i)) >>> 0;
+  }
+  return BOOK_PALETTES[hash % BOOK_PALETTES.length];
+}
 
 export function ProjectShowcase({ projects }: { projects: Project[] }) {
   const [activeFilter, setActiveFilter] = useState<FilterValue>("All");
@@ -113,8 +127,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
               <div className="flex items-end">
                 {filtered.map((project, idx) => {
                   const isActive = idx === safeIndex;
-                  const accentClass =
-                    COVER_ACCENTS[project.category] ?? COVER_ACCENTS.Other;
+                  const accentClass = getBookCoverClass(project.category);
 
                   return (
                     <motion.div
@@ -149,53 +162,25 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
                           className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-white/25 via-white/5 to-transparent"
                         />
 
-                        {project.thumbnail_url ? (
-                          <>
-                            <Image
-                              src={project.thumbnail_url}
-                              alt={project.title}
-                              fill
-                              sizes="240px"
-                              className="object-cover transition-transform duration-500 group-hover:scale-105"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/30" />
-                            <div className="relative z-10 flex items-center justify-between p-4 pl-5">
-                              <span className="rounded-full border border-white/20 bg-black/40 px-2.5 py-0.5 font-mono text-[10px] text-white backdrop-blur-sm">
-                                {project.category}
-                              </span>
-                              <ArrowUpRight className="h-4 w-4 text-white/80" />
-                            </div>
-                            <div className="relative z-10 p-4 pl-5">
-                              <h3 className="font-serif text-xl leading-snug text-white">
-                                {project.title}
-                              </h3>
-                              <p className="mt-1 line-clamp-2 text-[11px] text-zinc-300">
-                                {project.tagline}
-                              </p>
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <div className="relative z-10 flex items-center justify-between p-5 pl-6">
-                              <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-[10px]">
-                                {project.category}
-                              </span>
-                              <ArrowUpRight className="h-4 w-4 opacity-75 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                            </div>
+                        {/* Editorial Book Cover (Clean Typography + Category Color) */}
+                        <div className="relative z-10 flex items-center justify-between gap-2 p-5 pl-6">
+                          <span className="truncate rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-[10px]">
+                            {project.category}
+                          </span>
+                          <ArrowUpRight className="h-4 w-4 shrink-0 opacity-75 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </div>
 
-                            <div className="relative z-10 p-5 pl-6">
-                              <p className="font-mono text-[10px] uppercase tracking-wider opacity-60">
-                                Case Study {String(idx + 1).padStart(2, "0")}
-                              </p>
-                              <h3 className="mt-2 font-serif text-2xl leading-[1.15]">
-                                {project.title}
-                              </h3>
-                              <p className="mt-2 line-clamp-3 text-xs leading-relaxed opacity-75">
-                                {project.tagline}
-                              </p>
-                            </div>
-                          </>
-                        )}
+                        <div className="relative z-10 p-5 pl-6">
+                          <p className="font-mono text-[10px] uppercase tracking-wider opacity-60">
+                            Case Study {String(idx + 1).padStart(2, "0")}
+                          </p>
+                          <h3 className="mt-2 line-clamp-3 font-serif text-2xl leading-[1.15]">
+                            {project.title}
+                          </h3>
+                          <p className="mt-2 line-clamp-2 text-xs leading-relaxed opacity-75">
+                            {project.tagline}
+                          </p>
+                        </div>
                       </Link>
                     </motion.div>
                   );

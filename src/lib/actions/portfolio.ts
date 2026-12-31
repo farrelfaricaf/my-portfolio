@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type {
   EmploymentType,
   ProjectCategory,
+  ProjectLink,
   ProjectMetric,
   SocialLink,
 } from "@/types/database";
@@ -99,9 +100,21 @@ export async function upsertProjectAction(
       .split("\n")
       .map((u) => u.trim())
       .filter(Boolean);
-    const demo_url = String(formData.get("demo_url") ?? "").trim() || null;
-    const repo_url = String(formData.get("repo_url") ?? "").trim() || null;
-    const figma_url = String(formData.get("figma_url") ?? "").trim() || null;
+    let links: ProjectLink[] = [];
+    const rawLinks = String(formData.get("links_json") ?? "[]");
+    try {
+      const parsed = JSON.parse(rawLinks) as ProjectLink[];
+      if (Array.isArray(parsed)) {
+        links = parsed
+          .map((l) => ({
+            label: String(l.label ?? "").trim(),
+            url: String(l.url ?? "").trim(),
+          }))
+          .filter((l) => l.label && l.url);
+      }
+    } catch {
+      links = [];
+    }
     const sort_order = Number(formData.get("sort_order") ?? 0) || 0;
     const is_featured = formData.get("is_featured") === "on";
     const is_published = formData.get("is_published") === "on";
@@ -123,9 +136,10 @@ export async function upsertProjectAction(
       gallery_urls,
       tags,
       metrics,
-      demo_url,
-      repo_url,
-      figma_url,
+      links,
+      demo_url: null,
+      repo_url: null,
+      figma_url: null,
       sort_order,
       is_featured,
       is_published,
